@@ -42,6 +42,10 @@ input_dir <- args$input_dir
 output_dir <- args$output_dir
 name <- args$name
 
+print(paste("Input directory:", input_dir))
+print(paste("Output directory:", output_dir))
+print(paste("Name:", name))
+
 # file paths to input data
 raw_data_paths <- c(
     paste0(input_dir, "/ex1/allc_AM_E1_19.tsv"),
@@ -81,7 +85,7 @@ format_home <- function(raw_data, conditions, output_file) {
         df[, type := "CG"]
         # select needed columns in order
         df <- df[, .(chr, pos, strand, type, mc_count, total)]
-        fwrite(df, output_file, sep = "\t", col.names = FALSE)
+        fwrite(df, paste0(output_file, "_", conditions[i], i), sep = "\t", col.names = FALSE)
     }
     print("HOME formatting complete.\n")
 }
@@ -101,7 +105,7 @@ format_methylasso <- function(raw_data, conditions, output_file) {
         df <- df[, .(chr, pos, cpg_end, m_percentage, mc_count, not_mc_count)]
 
         # save file (no header)
-        fwrite(df, output_file, sep = "\t", col.names = FALSE)
+        fwrite(df, paste0(output_file, "_", conditions[i], i), sep = "\t", col.names = FALSE)
     }
     print("MethyLasso formatting complete.\n")
 }
@@ -115,7 +119,7 @@ format_cyberdmr <- function(raw_data, conditions, output_file) {
         df <- df[, .(chr, pos, m_proportion, total)]
 
         # save file (no header)
-        fwrite(df, output_file, sep = "\t", col.names = FALSE)
+        fwrite(df, paste0(output_file, "_", conditions[i], i), sep = "\t", col.names = FALSE)
     }
     print("CyberDMR formatting complete.\n")
 }
@@ -132,10 +136,10 @@ format_all <- function(raw_data_paths, conditions) {
     raw_data <- lapply(raw_data, function(x){x[mc_class %in% c("CGA", "CGC", "CGG", "CGT", "CGN")]})
 
     # make file paths:
-    metilene_path <- file.path(args$output_dir, paste0(args$name, ".metilene_input.tsv"))
-    home_path <- file.path(args$output_dir, paste0(args$name, ".home_input.tsv"))
-    methylasso_path <- file.path(args$output_dir, paste0(args$name, ".methylasso_input.tsv"))
-    cyberdmr_path <- file.path(args$output_dir, paste0(args$name, ".cyberdmr_input.tsv"))
+    metilene_path <- file.path(args$output_dir, paste0(args$name, "metilene"))
+    home_path <- file.path(args$output_dir, paste0(args$name, "home"))
+    methylasso_path <- file.path(args$output_dir, paste0(args$name, "methylasso"))
+    cyberdmr_path <- file.path(args$output_dir, paste0(args$name, "cyberdmr"))
 
     # apply formatting functions for each tool
     format_metilene(raw_data, conditions, metilene_path)
