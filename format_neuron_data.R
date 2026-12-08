@@ -30,6 +30,7 @@ raw_data_paths <- c(
 )
 # for every sample, which condition it belongs to
 conditions <- c("E", "E", "VIP", "VIP")
+dir.create("./data_processed", showWarnings = FALSE)
 
 format_metilene <- function(raw_data, conditions) {
     print("Formatting raw data for Metilene...")
