@@ -1,8 +1,12 @@
 # install package if not already installed
-if (!requireNamespace("optparse", quietly = TRUE)) {
-  install.packages("optparse")
+packages <- c("data.table", "optparse")
+for (pkg in packages) {
+  if (!requireNamespace(pkg, quietly = TRUE)) {
+    install.packages(pkg)
+  }
 }
 
+# load packages
 library(data.table)
 library(optparse)
 
