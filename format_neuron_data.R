@@ -35,17 +35,28 @@ parser$add_argument(
   help = "input directory containing raw data",
   required = TRUE
 )
+parser$add_argument(
+    "--output", 
+    action = "append", 
+    default = character(0),
+    help = "key=path, repeatable (e.g. data.neurons=/path/file)"
+)
 
 # get arguments
 args <- parser$parse_args()
 input_dir <- args$input_dir
-output_dir <- args$output_dir
 name <- args$name
 
-# "Output directory: data.neurons=/home/benr/msc_cbb/sta/project/DMR_benchmark/out/datasets.neurons.62dea7dd/neurons"
-# need to remove everything before "="
-output_dir <- sub(".*=", "", output_dir)
-output_dir <- sub(".tar.gz$", "", output_dir)  # remove .tar.gz
+# "Output in format: data.neurons=/home/benr/msc_cbb/sta/project/DMR_benchmark/out/datasets.neurons.62dea7dd/neurons"
+# Turn c("data.neurons=/a/b", "data.metilene=/c/d") into a named vector
+kv <- strsplit(unlist(args$output), "=", fixed = TRUE)
+outputs <- setNames(
+  vapply(kv, function(x) paste(x[-1], collapse = "="), character(1)),  # keeps any "=" in the path
+  vapply(kv, `[`, character(1), 1)
+)
+
+neurons_path  <- outputs[["data.neurons"]]
+output_dir <- sub(".tar.gz$", "", neurons_path)  # remove .tar.gz
 
 # Hard code location of raw data based on how omnibenchmark stores the module code...
 input_dir <- file.path("../../../../", "data_raw")
