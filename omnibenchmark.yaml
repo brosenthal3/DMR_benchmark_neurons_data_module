@@ -1,3 +1,3 @@
-entrypoint:
+entrypoints:
   default: format_neuron_data.R 
 
