@@ -75,7 +75,7 @@ format_metilene <- function(raw_data, conditions, output_file) {
     merged_data[is.na(merged_data)] <- "-"  # replace NA with "-"
 
     # write to file
-    fwrite(merged_data, paste0(output_file, "/", "metilene" ".tsv"), sep = "\t", col.names = TRUE)
+    fwrite(merged_data, paste0(output_file, "/", "metilene", ".tsv"), sep = "\t", col.names = TRUE)
 
     print("Metilene formatting complete.\n")
 }
