@@ -45,6 +45,7 @@ name <- args$name
 # "Output directory: data.neurons=/home/benr/msc_cbb/sta/project/DMR_benchmark/out/datasets.neurons.62dea7dd/neurons"
 # need to remove everything before "="
 output_dir <- sub(".*=", "", output_dir)
+output_dir <- sub(".tar.gz$", "", output_dir)  # remove .tar.gz
 
 print(paste("Input directory:", input_dir))
 print(paste("Output directory:", output_dir))
