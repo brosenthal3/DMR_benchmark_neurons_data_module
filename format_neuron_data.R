@@ -46,8 +46,8 @@ format_metilene <- function(raw_data, conditions) {
     merged_data[is.na(merged_data)] <- "-"  # replace NA with "-"
 
     # make output dir
-    output_dir <- file.path(opt$output_dir, "/metilene")
-    dir.create(output_dir, showWarnings = FALSE)
+    output_dir <- file.path(opt$output_dir, "metilene")
+    dir.create(output_dir, showWarnings = TRUE)
     # write to file
     fwrite(merged_data, paste0(output_dir, "/metilene_input.tsv"), sep = "\t", col.names = TRUE)
 
@@ -57,8 +57,8 @@ format_metilene <- function(raw_data, conditions) {
 format_home <- function(raw_data, conditions) {
     print("Formatting raw data for HOME...")
     # create output dir
-    output_dir <- file.path(opt$output_dir, "/home")
-    dir.create(output_dir, showWarnings = FALSE)
+    output_dir <- file.path(opt$output_dir, "home")
+    dir.create(output_dir, showWarnings = TRUE)
 
     for (i in seq_along(raw_data)){
         df <- raw_data[[i]]
@@ -75,8 +75,8 @@ format_home <- function(raw_data, conditions) {
 format_methylasso <- function(raw_data, conditions) {
     print("Formatting raw data for MethyLasso...")
     # create output dir
-    output_dir <- file.path(opt$output_dir, "/methylasso")
-    dir.create(output_dir, showWarnings = FALSE)
+    output_dir <- file.path(opt$output_dir, "methylasso")
+    dir.create(output_dir, showWarnings = TRUE)
 
     for (i in seq_along(raw_data)){
         df <- raw_data[[i]]
@@ -99,8 +99,8 @@ format_methylasso <- function(raw_data, conditions) {
 format_cyberdmr <- function(raw_data, conditions) {
     print("Formatting raw data for CyberDMR...")
     # create output dir
-    output_dir <- file.path(opt$output_dir, "/cyberdmr")
-    dir.create(output_dir, showWarnings = FALSE)
+    output_dir <- file.path(opt$output_dir, "cyberdmr")
+    dir.create(output_dir, showWarnings = TRUE)
 
     for (i in seq_along(raw_data)){
         df <- raw_data[[i]]
