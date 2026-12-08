@@ -47,6 +47,9 @@ name <- args$name
 output_dir <- sub(".*=", "", output_dir)
 output_dir <- sub(".tar.gz$", "", output_dir)  # remove .tar.gz
 
+# Hard code location of raw data based on how omnibenchmark stores the module code...
+input_dir <- file.path("../../../../", "data_raw")
+
 print(paste("Input directory:", input_dir))
 print(paste("Output directory:", output_dir))
 print(paste("Name:", name))
