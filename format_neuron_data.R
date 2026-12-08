@@ -138,14 +138,14 @@ format_all <- function(raw_data_paths, conditions) {
     }
     # filter any non CG context (keep CGA, CGC, CGG, CGT)
     raw_data <- lapply(raw_data, function(x){x[mc_class %in% c("CGA", "CGC", "CGG", "CGT", "CGN")]})
-
+    
     # make file paths:
     metilene_path <- file.path(args$output_dir, paste0(args$name, "metilene"))
     home_path <- file.path(args$output_dir, paste0(args$name, "home"))
     methylasso_path <- file.path(args$output_dir, paste0(args$name, "methylasso"))
     cyberdmr_path <- file.path(args$output_dir, paste0(args$name, "cyberdmr"))
     # create dir for every tools data input
-    for path in c(metilene_path, home_path, methylasso_path, cyberdmr_path)) {
+    for (path in c(metilene_path, home_path, methylasso_path, cyberdmr_path)) {
         dir.create(path, recursive = TRUE, showWarnings = FALSE)
     }
 
