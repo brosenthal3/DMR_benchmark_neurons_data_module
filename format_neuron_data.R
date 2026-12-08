@@ -1,5 +1,5 @@
 # install package if not already installed
-packages <- c("data.table", "optparse")
+packages <- c("data.table", "argparse")
 for (pkg in packages) {
   if (!requireNamespace(pkg, quietly = TRUE)) {
     install.packages(pkg, repos = "https://cloud.r-project.org")
@@ -8,18 +8,39 @@ for (pkg in packages) {
 
 # load packages
 library(data.table)
-library(optparse)
+library(argparse)
 
 # --- FORMAT DATA FOR DIFFERENT TOOLS --- #
 # Currently: metilene, HOME, MethyLasso, CyberDMR
 
 # get arguments
-opt <- parse_args(OptionParser(option_list = list(
-  make_option("--output_dir", type = "character", help = "Output directory"),
-  make_option("--name",       type = "character", help = "Output file name"),
-  make_option("--input_dir",  type = "character", help = "Input directory containing raw data")
-)))
-input_dir <- opt$input_dir
+
+parser <- ArgumentParser(description = "Benchmarking entrypoint")
+
+parser$add_argument(
+  "--output_dir", "-o",
+  dest = "output_dir", type = "character",
+  help = "output directory where files will be saved",
+  default = getwd(), required = TRUE
+)
+parser$add_argument(
+  "--name", "-n",
+  dest = "name", type = "character",
+  help = "name of the module",
+  required = TRUE
+)
+parser$add_argument(
+  "--input_dir", "-i",
+  dest = "input_dir", type = "character",
+  help = "input directory containing raw data",
+  required = TRUE
+)
+
+# get arguments
+args <- parser$parse_args()
+input_dir <- args$input_dir
+output_dir <- args$output_dir
+name <- args$name
 
 # file paths to input data
 raw_data_paths <- c(
@@ -31,7 +52,7 @@ raw_data_paths <- c(
 # for every sample, which condition it belongs to
 conditions <- c("E", "E", "VIP", "VIP")
 
-format_metilene <- function(raw_data, conditions) {
+format_metilene <- function(raw_data, conditions, output_file) {
     print("Formatting raw data for Metilene...")
 
     # requires one file for all samples
@@ -45,20 +66,14 @@ format_metilene <- function(raw_data, conditions) {
     merged_data <- Reduce(function(x, y) merge(x, y, by = c("chr", "pos"), all = TRUE), raw_data)
     merged_data[is.na(merged_data)] <- "-"  # replace NA with "-"
 
-    # make output dir
-    output_dir <- file.path(opt$output_dir, "metilene")
-    dir.create(output_dir, showWarnings = TRUE, recursive = TRUE)
     # write to file
-    fwrite(merged_data, paste0(output_dir, "/metilene_input.tsv"), sep = "\t", col.names = TRUE)
+    fwrite(merged_data, output_file, sep = "\t", col.names = TRUE)
 
     print("Metilene formatting complete.\n")
 }
 
-format_home <- function(raw_data, conditions) {
+format_home <- function(raw_data, conditions, output_file) {
     print("Formatting raw data for HOME...")
-    # create output dir
-    output_dir <- file.path(opt$output_dir, "home")
-    dir.create(output_dir, showWarnings = TRUE, recursive = TRUE)
 
     for (i in seq_along(raw_data)){
         df <- raw_data[[i]]
@@ -66,17 +81,13 @@ format_home <- function(raw_data, conditions) {
         df[, type := "CG"]
         # select needed columns in order
         df <- df[, .(chr, pos, strand, type, mc_count, total)]
-        save_name <- paste0(output_dir, "/", conditions[i], "_", i %% 2 + 1, ".tsv")
-        fwrite(df, save_name, sep = "\t", col.names = FALSE)
+        fwrite(df, output_file, sep = "\t", col.names = FALSE)
     }
     print("HOME formatting complete.\n")
 }
 
-format_methylasso <- function(raw_data, conditions) {
+format_methylasso <- function(raw_data, conditions, output_file) {
     print("Formatting raw data for MethyLasso...")
-    # create output dir
-    output_dir <- file.path(opt$output_dir, "methylasso")
-    dir.create(output_dir, showWarnings = TRUE, recursive = TRUE)
 
     for (i in seq_along(raw_data)){
         df <- raw_data[[i]]
@@ -90,17 +101,13 @@ format_methylasso <- function(raw_data, conditions) {
         df <- df[, .(chr, pos, cpg_end, m_percentage, mc_count, not_mc_count)]
 
         # save file (no header)
-        save_name <- paste0(output_dir, "/", conditions[i], "_", i %% 2 + 1, ".tsv")
-        fwrite(df, save_name, sep = "\t", col.names = FALSE)
+        fwrite(df, output_file, sep = "\t", col.names = FALSE)
     }
     print("MethyLasso formatting complete.\n")
 }
 
-format_cyberdmr <- function(raw_data, conditions) {
+format_cyberdmr <- function(raw_data, conditions, output_file) {
     print("Formatting raw data for CyberDMR...")
-    # create output dir
-    output_dir <- file.path(opt$output_dir, "cyberdmr")
-    dir.create(output_dir, showWarnings = TRUE, recursive = TRUE)
 
     for (i in seq_along(raw_data)){
         df <- raw_data[[i]]
@@ -108,8 +115,7 @@ format_cyberdmr <- function(raw_data, conditions) {
         df <- df[, .(chr, pos, m_proportion, total)]
 
         # save file (no header)
-        save_name <- paste0(output_dir, "/", conditions[i], "_", i %% 2 + 1, ".tsv")
-        fwrite(df, save_name, sep = "\t", col.names = FALSE)
+        fwrite(df, output_file, sep = "\t", col.names = FALSE)
     }
     print("CyberDMR formatting complete.\n")
 }
@@ -125,11 +131,17 @@ format_all <- function(raw_data_paths, conditions) {
     # filter any non CG context (keep CGA, CGC, CGG, CGT)
     raw_data <- lapply(raw_data, function(x){x[mc_class %in% c("CGA", "CGC", "CGG", "CGT", "CGN")]})
 
+    # make file paths:
+    metilene_path <- file.path(args$output_dir, paste0(args$name, ".metilene_input.tsv"))
+    home_path <- file.path(args$output_dir, paste0(args$name, ".home_input.tsv"))
+    methylasso_path <- file.path(args$output_dir, paste0(args$name, ".methylasso_input.tsv"))
+    cyberdmr_path <- file.path(args$output_dir, paste0(args$name, ".cyberdmr_input.tsv"))
+
     # apply formatting functions for each tool
-    format_metilene(raw_data, conditions)
-    format_home(raw_data, conditions)
-    format_methylasso(raw_data, conditions)
-    format_cyberdmr(raw_data, conditions)
+    format_metilene(raw_data, conditions, metilene_path)
+    format_home(raw_data, conditions, home_path)
+    format_methylasso(raw_data, conditions, methylasso_path)
+    format_cyberdmr(raw_data, conditions, cyberdmr_path)
 }
 
 # check if data_processed contains folders for all tools
@@ -142,3 +154,5 @@ if (!all(dir.exists(file.path("data_processed", c("metilene", "home", "methylass
 # tarfile <- file.path(opt$output_dir)
 # tar(tarfile, "data_processed", compression = "gzip")
 # print(paste("Processed data saved to", tarfile))
+
+#TODO: fix output dir: # output_dir? /home/benr/msc_cbb/sta/project/DMR_benchmark/out/.modules/DMR_benchmark_neurons_data_module/168e211/data.neurons=
