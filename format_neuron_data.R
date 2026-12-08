@@ -154,12 +154,14 @@ format_all <- function(raw_data_paths, conditions) {
     format_home(raw_data, conditions, home_path)
     format_methylasso(raw_data, conditions, methylasso_path)
     format_cyberdmr(raw_data, conditions, cyberdmr_path)
+
+    # zip output_dir with tar.gz
+    tar(paste0(output_dir, ".tar.gz"), files = output_dir, compression = "gzip")
 }
 
-
 # check if data_processed contains folders for all tools
-if (!all(dir.exists(file.path(output_dir, c("metilene", "home", "methylasso", "cyberdmr"))))) {
+if (!file.exists(paste0(output_dir, ".tar.gz"))) {
   format_all(raw_data_paths, conditions)
 } else {
-  print("All expected files already exist in data_processed, skipping formatting.")
+  print("Expected output already exists, skipping formatting.")
 }
