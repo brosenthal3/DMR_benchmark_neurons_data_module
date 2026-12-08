@@ -47,15 +47,14 @@ args <- parser$parse_args()
 input_dir <- args$input_dir
 name <- args$name
 
-# "Output in format: data.neurons=/home/benr/msc_cbb/sta/project/DMR_benchmark/out/datasets.neurons.62dea7dd/neurons"
-# Turn c("data.neurons=/a/b", "data.metilene=/c/d") into a named vector
+# parse output arguments into a named list
 kv <- strsplit(unlist(args$output), "=", fixed = TRUE)
 outputs <- setNames(
   vapply(kv, function(x) paste(x[-1], collapse = "="), character(1)),  # keeps any "=" in the path
   vapply(kv, `[`, character(1), 1)
 )
 
-neurons_path  <- outputs[["data.neurons"]]
+neurons_path  <- outputs[["data"]]
 output_dir <- sub(".tar.gz$", "", neurons_path)  # remove .tar.gz
 
 # Hard code location of raw data based on how omnibenchmark stores the module code...
