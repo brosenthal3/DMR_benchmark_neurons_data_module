@@ -30,7 +30,6 @@ raw_data_paths <- c(
 )
 # for every sample, which condition it belongs to
 conditions <- c("E", "E", "VIP", "VIP")
-dir.create("./data_processed", showWarnings = FALSE)
 
 format_metilene <- function(raw_data, conditions) {
     print("Formatting raw data for Metilene...")
@@ -47,7 +46,7 @@ format_metilene <- function(raw_data, conditions) {
     merged_data[is.na(merged_data)] <- "-"  # replace NA with "-"
 
     # make output dir
-    output_dir <- "data_processed/metilene"
+    output_dir <- file.path(opt$output_dir, "/metilene")
     dir.create(output_dir, showWarnings = FALSE)
     # write to file
     fwrite(merged_data, paste0(output_dir, "/metilene_input.tsv"), sep = "\t", col.names = TRUE)
@@ -58,7 +57,7 @@ format_metilene <- function(raw_data, conditions) {
 format_home <- function(raw_data, conditions) {
     print("Formatting raw data for HOME...")
     # create output dir
-    output_dir <- "data_processed/home"
+    output_dir <- file.path(opt$output_dir, "/home")
     dir.create(output_dir, showWarnings = FALSE)
 
     for (i in seq_along(raw_data)){
@@ -76,7 +75,7 @@ format_home <- function(raw_data, conditions) {
 format_methylasso <- function(raw_data, conditions) {
     print("Formatting raw data for MethyLasso...")
     # create output dir
-    output_dir <- "data_processed/methylasso"
+    output_dir <- file.path(opt$output_dir, "/methylasso")
     dir.create(output_dir, showWarnings = FALSE)
 
     for (i in seq_along(raw_data)){
@@ -100,7 +99,7 @@ format_methylasso <- function(raw_data, conditions) {
 format_cyberdmr <- function(raw_data, conditions) {
     print("Formatting raw data for CyberDMR...")
     # create output dir
-    output_dir <- "data_processed/cyberdmr"
+    output_dir <- file.path(opt$output_dir, "/cyberdmr")
     dir.create(output_dir, showWarnings = FALSE)
 
     for (i in seq_along(raw_data)){
@@ -140,6 +139,6 @@ if (!all(dir.exists(file.path("data_processed", c("metilene", "home", "methylass
   print("All expected files already exist in data_processed, skipping formatting.")
 }
 
-tarfile <- file.path(opt$output_dir, opt$name)
-tar(tarfile, "data_processed", compression = "gzip")
-print(paste("Processed data saved to", tarfile))
+# tarfile <- file.path(opt$output_dir)
+# tar(tarfile, "data_processed", compression = "gzip")
+# print(paste("Processed data saved to", tarfile))
