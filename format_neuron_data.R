@@ -1,3 +1,8 @@
+# install package if not already installed
+if (!requireNamespace("optparse", quietly = TRUE)) {
+  install.packages("optparse")
+}
+
 library(data.table)
 library(optparse)
 
