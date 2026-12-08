@@ -140,13 +140,13 @@ format_all <- function(raw_data_paths, conditions) {
     raw_data <- lapply(raw_data, function(x){x[mc_class %in% c("CGA", "CGC", "CGG", "CGT", "CGN")]})
     
     # make file paths:
-    metilene_path <- file.path(args$output_dir, paste0(args$name, "metilene"))
-    home_path <- file.path(args$output_dir, paste0(args$name, "home"))
-    methylasso_path <- file.path(args$output_dir, paste0(args$name, "methylasso"))
-    cyberdmr_path <- file.path(args$output_dir, paste0(args$name, "cyberdmr"))
+    metilene_path <- file.path(output_dir, "metilene")
+    home_path <- file.path(output_dir, "home")
+    methylasso_path <- file.path(output_dir, "methylasso")
+    cyberdmr_path <- file.path(output_dir, "cyberdmr")
     # create dir for every tools data input
     for (path in c(metilene_path, home_path, methylasso_path, cyberdmr_path)) {
-        dir.create(path, recursive = TRUE, showWarnings = FALSE)
+        dir.create(path, recursive = TRUE, showWarnings = TRUE)
     }
 
     # apply formatting functions for each tool
@@ -156,15 +156,10 @@ format_all <- function(raw_data_paths, conditions) {
     format_cyberdmr(raw_data, conditions, cyberdmr_path)
 }
 
+
 # check if data_processed contains folders for all tools
-if (!all(dir.exists(file.path("data_processed", c("metilene", "home", "methylasso", "cyberdmr"))))) {
+if (!all(dir.exists(file.path(output_dir, c("metilene", "home", "methylasso", "cyberdmr"))))) {
   format_all(raw_data_paths, conditions)
 } else {
   print("All expected files already exist in data_processed, skipping formatting.")
 }
-
-# tarfile <- file.path(opt$output_dir)
-# tar(tarfile, "data_processed", compression = "gzip")
-# print(paste("Processed data saved to", tarfile))
-
-#TODO: fix output dir: # output_dir? /home/benr/msc_cbb/sta/project/DMR_benchmark/out/.modules/DMR_benchmark_neurons_data_module/168e211/data.neurons=
