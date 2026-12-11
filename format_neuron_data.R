@@ -170,7 +170,9 @@ format_all <- function(raw_data_paths, conditions) {
     format_cyberdmr(raw_data, conditions, cyberdmr_path)
 
     # zip output_dir with tar.gz
-    tar(paste0(output_dir, ".tar.gz"), files = output_dir, compression = "gzip")
+    old <- setwd(dirname(output_dir))
+    tarfile <- paste0(output_dir, ".tar.gz")
+    tar(tarfile, files = basename(output_dir), compression = "gzip", tar = "internal")
 }
 
 # check if data_processed contains folders for all tools
