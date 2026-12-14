@@ -135,6 +135,7 @@ format_cyberdmr <- function(raw_data, conditions, output_file) {
         df <- raw_data[[i]]
         # select needed columns in order
         df <- df[, .(chr, pos, m_proportion, total)]
+        df[, chr := paste0("chr", chr)]  # add "chr" prefix to chromosome names
 
         # save file (no header)
         fwrite(df, paste0(output_file, "/", conditions[i], i, ".tsv"), sep = "\t", col.names = FALSE)
