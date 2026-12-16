@@ -37,7 +37,8 @@ parser$add_argument(
 )
 parser$add_argument(
     "--negative_control",
-    action = "store_true",
+    default = FALSE,
+    type = "logical",
     help = "Whether to mix up the labels of the conditions for negative control (default: FALSE)"
 )
 
