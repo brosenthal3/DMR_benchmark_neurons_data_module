@@ -30,21 +30,20 @@ parser$add_argument(
   required = TRUE
 )
 parser$add_argument(
-  "--input_dir", "-i",
-  dest = "input_dir", type = "character",
-  help = "input directory containing raw data",
-  required = TRUE
-)
-parser$add_argument(
     "--output", 
     action = "append", 
     default = character(0),
     help = "key=path, repeatable (e.g. data.neurons=/path/file)"
 )
+parser$add_argument(
+    "--negative_control",
+    default = FALSE,
+    type = "logical",
+    help = "Whether to mix up the labels of the conditions for negative control (default: FALSE)"
+)
 
 # get arguments
 args <- parser$parse_args()
-input_dir <- args$input_dir
 name <- args$name
 
 # parse output arguments into a named list
@@ -71,8 +70,13 @@ raw_data_paths <- c(
     paste0(input_dir, "/vip1/allc_AM_V8_19.tsv"),
     paste0(input_dir, "/vip2/allc_AM_V9_19.tsv")
 )
+
 # for every sample, which condition it belongs to
-conditions <- c("E", "E", "VIP", "VIP")
+if (args$negative_control) {
+    conditions <- c("VIP", "E", "VIP", "E")
+} else {
+    conditions <- c("E", "E", "VIP", "VIP")
+}
 
 format_metilene <- function(raw_data, conditions, output_file) {
     print("Formatting raw data for Metilene...")
